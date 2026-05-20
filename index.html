@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Application Bancaire</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">◇</span>
+        <div>
+          <h1>Application Bancaire</h1>
+          <p class="tagline">Gestion des agences, clients et comptes</p>
+        </div>
+      </div>
+      <button type="button" class="btn btn-ghost" id="btnReset" title="Effacer toutes les données (démo)">Réinitialiser la démo</button>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab active" data-panel="dashboard" role="tab" aria-selected="true">Tableau de bord</button>
+      <button type="button" class="tab" data-panel="agences" role="tab">Agences</button>
+      <button type="button" class="tab" data-panel="clients" role="tab">Clients</button>
+      <button type="button" class="tab" data-panel="comptes" role="tab">Comptes</button>
+      <button type="button" class="tab" data-panel="operations" role="tab">Opérations</button>
+      <button type="button" class="tab" data-panel="classement" role="tab">Classement</button>
+    </nav>
+
+    <main>
+      <section id="panel-dashboard" class="panel active">
+        <div class="stats">
+          <article class="stat-card">
+            <span class="stat-label">Agences</span>
+            <span class="stat-value" id="stat-agences">0</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Clients</span>
+            <span class="stat-value" id="stat-clients">0</span>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Comptes</span>
+            <span class="stat-value" id="stat-comptes">0</span>
+          </article>
+          <article class="stat-card accent">
+            <span class="stat-label">Encours total (DH)</span>
+            <span class="stat-value" id="stat-solde">0</span>
+          </article>
+        </div>
+        <div class="card">
+          <h2>Aperçu rapide</h2>
+          <p class="muted">Ajoutez une agence, des clients, puis des comptes (épargne ou payant). Les comptes payants appliquent un taux de <strong>5&nbsp;%</strong> sur les opérations via les méthodes spécifiques ; l’épargne peut recevoir des intérêts à <strong>6&nbsp;%</strong> (comme dans le TP).</p>
+          <ul class="checklist">
+            <li>Onglet <strong>Agences</strong> : créer des agences</li>
+            <li>Onglet <strong>Clients</strong> : rattacher chaque client à une agence (max 4 comptes par client)</li>
+            <li>Onglet <strong>Comptes</strong> : compte épargne ou payant</li>
+            <li>Onglet <strong>Opérations</strong> : dépôt / retrait (comptes payants avec frais)</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="panel-agences" class="panel">
+        <div class="grid-two">
+          <div class="card">
+            <h2>Nouvelle agence</h2>
+            <form id="form-agence" class="form">
+              <label>
+                Adresse de l’agence
+                <input type="text" name="adresse" required placeholder="Ex. Agadir-batoire" />
+              </label>
+              <button type="submit" class="btn btn-primary">Ajouter l’agence</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Liste des agences</h2>
+            <div id="list-agences" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-clients" class="panel">
+        <div class="grid-two">
+          <div class="card">
+            <h2>Nouveau client</h2>
+            <form id="form-client" class="form">
+              <label>
+                Nom
+                <input type="text" name="nom" required />
+              </label>
+              <label>
+                Prénom
+                <input type="text" name="prenom" required />
+              </label>
+              <label>
+                Adresse
+                <input type="text" name="adresseClient" required />
+              </label>
+              <label>
+                Agence
+                <select name="agenceId" id="select-client-agence" required></select>
+              </label>
+              <button type="submit" class="btn btn-primary">Ajouter le client</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Clients</h2>
+            <div id="list-clients" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-comptes" class="panel">
+        <div class="grid-two">
+          <div class="card">
+            <h2>Nouveau compte</h2>
+            <form id="form-compte" class="form">
+              <label>
+                Client
+                <select name="clientId" id="select-compte-client" required></select>
+              </label>
+              <label>
+                Type de compte
+                <select name="type" id="select-compte-type">
+                  <option value="epargne">Compte épargne (intérêts 6&nbsp;%)</option>
+                  <option value="payant">Compte payant (frais 5&nbsp;% sur opérations)</option>
+                </select>
+              </label>
+              <label>
+                Solde initial (DH)
+                <input type="number" name="solde" min="0" step="0.01" value="0" />
+              </label>
+              <button type="submit" class="btn btn-primary">Créer le compte</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Tous les comptes</h2>
+            <div class="filter-row">
+              <button type="button" class="chip active" data-filter="all">Tous</button>
+              <button type="button" class="chip" data-filter="epargne">Épargne</button>
+              <button type="button" class="chip" data-filter="payant">Payants</button>
+            </div>
+            <div id="list-comptes" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-operations" class="panel">
+        <div class="grid-two">
+          <div class="card">
+            <h2>Dépôt / Retrait</h2>
+            <p class="muted small">Pour les comptes <strong>payants</strong>, les frais de 5&nbsp;% s’appliquent (comme <code>depo</code> / <code>ret</code> en Java).</p>
+            <form id="form-op" class="form">
+              <label>
+                Compte
+                <select name="compteId" id="select-op-compte" required></select>
+              </label>
+              <label>
+                Montant (DH)
+                <input type="number" name="montant" min="0.01" step="0.01" required />
+              </label>
+              <div class="btn-row">
+                <button type="submit" name="action" value="depot" class="btn btn-primary">Déposer</button>
+                <button type="submit" name="action" value="retrait" class="btn btn-secondary">Retirer</button>
+              </div>
+            </form>
+            <hr class="sep" />
+            <h3>Intérêts épargne</h3>
+            <p class="muted small">Ajoute les intérêts au solde du compte sélectionné (compte épargne uniquement).</p>
+            <form id="form-interet" class="form inline">
+              <select id="select-interet-compte"></select>
+              <button type="submit" class="btn btn-accent">Calculer les intérêts</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Détail du compte sélectionné</h2>
+            <div id="detail-compte" class="detail-box muted">Choisissez un compte dans la liste ou ci-dessus.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-classement" class="panel">
+        <div class="card">
+          <h2>Classement des clients (solde total décroissant)</h2>
+          <div id="list-classement" class="list ranked"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Données enregistrées dans le navigateur (localStorage). TP Java — version web.</span>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
